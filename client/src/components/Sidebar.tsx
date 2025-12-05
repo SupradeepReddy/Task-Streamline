@@ -4,13 +4,13 @@ import {
   CheckSquare, 
   Inbox, 
   LogOut, 
-  Settings, 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/useAuth";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface SidebarProps {
   className?: string;
@@ -127,9 +127,7 @@ export function Sidebar({ className, onLinkClick }: SidebarProps) {
           </div>
         )}
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" className="h-8 w-8" data-testid="button-settings">
-            <Settings className="h-4 w-4" />
-          </Button>
+          <ThemeToggle />
           <Button 
             variant="ghost" 
             size="icon" 
