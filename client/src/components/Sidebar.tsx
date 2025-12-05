@@ -5,13 +5,12 @@ import {
   Inbox, 
   LogOut, 
   Settings, 
-  User as UserIcon 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { MOCK_USER } from "@/lib/types";
+import { useAuth } from "@/hooks/useAuth";
 
 interface SidebarProps {
   className?: string;
@@ -20,8 +19,11 @@ interface SidebarProps {
 
 export function Sidebar({ className, onLinkClick }: SidebarProps) {
   const [location] = useLocation();
+  const { user } = useAuth();
 
-  const isActive = (path: string) => location === path || (path !== '/' && location.startsWith(path));
+  const handleLogout = () => {
+    window.location.href = "/api/logout";
+  };
 
   return (
     <div className={cn("h-full bg-sidebar border-r border-sidebar-border flex flex-col", className)}>
@@ -35,34 +37,43 @@ export function Sidebar({ className, onLinkClick }: SidebarProps) {
       <div className="px-3 py-2 flex-1">
         <nav className="space-y-1">
           <Link href="/" onClick={onLinkClick}>
-            <a className={cn(
-              "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
-              location === "/" 
-                ? "bg-sidebar-accent text-sidebar-accent-foreground" 
-                : "text-sidebar-foreground hover:bg-sidebar-accent/50"
-            )}>
+            <a 
+              className={cn(
+                "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                location === "/" 
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground" 
+                  : "text-sidebar-foreground hover:bg-sidebar-accent/50"
+              )}
+              data-testid="link-inbox"
+            >
               <Inbox className="h-4 w-4" />
               Inbox
             </a>
           </Link>
           <Link href="/today" onClick={onLinkClick}>
-            <a className={cn(
-              "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
-              location === "/today" 
-                ? "bg-sidebar-accent text-sidebar-accent-foreground" 
-                : "text-sidebar-foreground hover:bg-sidebar-accent/50"
-            )}>
+            <a 
+              className={cn(
+                "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                location === "/today" 
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground" 
+                  : "text-sidebar-foreground hover:bg-sidebar-accent/50"
+              )}
+              data-testid="link-today"
+            >
               <Calendar className="h-4 w-4" />
               Today
             </a>
           </Link>
           <Link href="/upcoming" onClick={onLinkClick}>
-            <a className={cn(
-              "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
-              location === "/upcoming" 
-                ? "bg-sidebar-accent text-sidebar-accent-foreground" 
-                : "text-sidebar-foreground hover:bg-sidebar-accent/50"
-            )}>
+            <a 
+              className={cn(
+                "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                location === "/upcoming" 
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground" 
+                  : "text-sidebar-foreground hover:bg-sidebar-accent/50"
+              )}
+              data-testid="link-upcoming"
+            >
               <Calendar className="h-4 w-4" />
               Upcoming
             </a>
@@ -93,27 +104,41 @@ export function Sidebar({ className, onLinkClick }: SidebarProps) {
       </div>
 
       <div className="p-4 border-t border-sidebar-border">
-        <div className="flex items-center gap-3 mb-4">
-          <Avatar className="h-9 w-9 border border-border">
-            <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${MOCK_USER.name}`} />
-            <AvatarFallback>DU</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col">
-            <span className="text-sm font-medium">{MOCK_USER.name}</span>
-            <span className="text-xs text-muted-foreground truncate max-w-[120px]">
-              {MOCK_USER.email}
-            </span>
+        {user && (
+          <div className="flex items-center gap-3 mb-4">
+            <Avatar className="h-9 w-9 border border-border">
+              <AvatarImage src={user.profileImageUrl || undefined} />
+              <AvatarFallback>
+                {user.firstName?.charAt(0) || user.email?.charAt(0) || "U"}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col flex-1 min-w-0">
+              <span className="text-sm font-medium truncate" data-testid="text-username">
+                {user.firstName && user.lastName 
+                  ? `${user.firstName} ${user.lastName}`
+                  : user.email || "User"}
+              </span>
+              {user.email && (
+                <span className="text-xs text-muted-foreground truncate" data-testid="text-email">
+                  {user.email}
+                </span>
+              )}
+            </div>
           </div>
-        </div>
+        )}
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" className="h-8 w-8">
+          <Button variant="ghost" size="icon" className="h-8 w-8" data-testid="button-settings">
             <Settings className="h-4 w-4" />
           </Button>
-          <Link href="/login">
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </Link>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+            onClick={handleLogout}
+            data-testid="button-logout"
+          >
+            <LogOut className="h-4 w-4" />
+          </Button>
         </div>
       </div>
     </div>
