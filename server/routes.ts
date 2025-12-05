@@ -1,26 +1,17 @@
-import type { Express, Request } from "express";
+import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertTaskSchema, updateTaskSchema } from "@shared/schema";
-
-// Extend Express Request to include user
-interface AuthRequest extends Request {
-  user?: {
-    claims: {
-      sub: string;
-    };
-  };
-}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
   // Auth routes
-  app.get("/api/auth/user", isAuthenticated, async (req: AuthRequest, res) => {
+  app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -30,9 +21,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Task routes
-  app.get("/api/tasks", isAuthenticated, async (req: AuthRequest, res) => {
+  app.get("/api/tasks", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user.claims.sub;
       const tasks = await storage.getTasks(userId);
       res.json(tasks);
     } catch (error) {
@@ -41,9 +32,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/tasks", isAuthenticated, async (req: AuthRequest, res) => {
+  app.post("/api/tasks", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user.claims.sub;
       const taskData = insertTaskSchema.parse(req.body);
       const task = await storage.createTask(userId, taskData);
       res.status(201).json(task);
@@ -57,9 +48,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/tasks/:id", isAuthenticated, async (req: AuthRequest, res) => {
+  app.patch("/api/tasks/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user.claims.sub;
       const { id } = req.params;
       const updates = updateTaskSchema.parse(req.body);
       const task = await storage.updateTask(id, userId, updates);
@@ -80,9 +71,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/tasks/:id", isAuthenticated, async (req: AuthRequest, res) => {
+  app.delete("/api/tasks/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user.claims.sub;
       const { id } = req.params;
       const deleted = await storage.deleteTask(id, userId);
       
